@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scala Pentatonica</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* TITOLO */
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        .note-name {
+            cursor: text;
+            border-bottom: 2px solid transparent;
+        }
+
+        .note-name:hover {
+            border-bottom-color: #aaa;
+        }
+
+        /* FRECCE */
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        button {
+            width: 80px;
+            height: 45px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 6px;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #eee;
+        }
+
+        /* MANICO */
+
+        .neck {
+            position: relative;
+            margin-left: 55px;
+            border: 1px solid #bbb;
+            background: #e8d3ad;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TASTI */
+
+        .frets {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            pointer-events: none;
+        }
+
+        .fret {
+            flex: 1;
+            border-left: 2px solid #777;
+        }
+
+        .fret:first-child {
+            border-left: none;
+        }
+
+        /* CORDE */
+
+        .string {
+            position: relative;
+            flex: 1;
+            border-bottom: 2px solid rgba(50, 50, 50, 0);
+        }
+
+        .string:last-child {
+            border-bottom: none;
+        }
+
+        .string-name {
+            position: absolute;
+            right: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            width: 35px;
+            text-align: right;
+        }
+
+        /* NOTE */
+
+        .note {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+
+            width: 27px;
+            height: 27px;
+
+            border-radius: 50%;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+
+            z-index: 5;
+        }
+
+        /* CORDE VERE E PROPRIE */
+
+        .real-string {
+            position: absolute;
+            left: 0;
+            right: 0;
+
+            height: 0.9px;
+            background: #444;
+
+            z-index: 3;
+
+            pointer-events: none;
+        }
+
+        .root-major {
+            background: rgb(21, 95, 168);
+        }
+
+        .root-minor {
+            background: #af1515;
+        }
+
+        .other-note {
+            background: #373737;
+        }
+
+        /* NUMERI DEI TASTI */
+
+        .fret-numbers {
+            display: flex;
+            margin-left: 55px;
+            margin-top: 10px;
+        }
+
+        .fret-number {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* LEGENDA */
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-circle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+        }
+
+        .blue {
+            background: #1976d2;
+        }
+
+        .red {
+            background: #d32f2f;
+        }
+
+        .gray {
+            background: #555;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 25px 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .neck {
+                height: 250px;
+                margin-left: 40px;
+            }
+
+            .string-name {
+                right: calc(100% + 8px);
+                font-size: 12px;
+            }
+
+            .note {
+                width: 24px;
+                height: 24px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>
+            Pentatonica di
+            <span id="majorName" class="note-name">Do</span>
+            /
+            <span id="minorName" class="note-name">Lam</span>
+        </h1>
+
+        <div class="controls">
+            <button id="prev">←</button>
+            <button id="next">→</button>
+        </div>
+
+        <div id="neck" class="neck">
+
+            <!-- I tasti vengono generati da JavaScript -->
+
+            <!-- Le corde vengono generate da JavaScript -->
+
+        </div>
+
+        <div id="fretNumbers" class="fret-numbers"></div>
+
+
+    </div>
+
+
+    <script>
+
+        /*
+         * ============================================================
+         * CONFIGURAZIONE
+         * ============================================================
+         */
+
+        // Nomi delle 12 note.
+        const noteNames = [
+            "Do",
+            "Do#",
+            "Re",
+            "Re#",
+            "Mi",
+            "Fa",
+            "Fa#",
+            "Sol",
+            "Sol#",
+            "La",
+            "La#",
+            "Si"
+        ];
+
+        /*
+         * Accordatura standard della chitarra.
+         *
+         * Le corde sono ordinate dall'alto verso il basso:
+         *
+         * Mi cantino
+         * Si
+         * Sol
+         * Re
+         * La
+         * Mi basso
+         *
+         * I valori sono:
+         *
+         * Mi = 4
+         * Si = 11
+         * Sol = 7
+         * Re = 2
+         * La = 9
+         * Mi = 4
+         */
+
+        const strings = [
+            { name: "Mi", note: 4 },
+            { name: "Si", note: 11 },
+            { name: "Sol", note: 7 },
+            { name: "Re", note: 2 },
+            { name: "La", note: 9 },
+            { name: "Mi", note: 4 }
+        ];
+
+
+        /*
+         * ============================================================
+         * STATO
+         * ============================================================
+         */
+
+        /*
+         * Nota fondamentale maggiore.
+         *
+         * 0 = Do
+         * 1 = Do#
+         * 2 = Re
+         * ...
+         * 11 = Si
+         */
+
+        let root = 0;
+
+
+        /*
+         * La pentatonica maggiore è:
+         *
+         * 0 - 2 - 4 - 7 - 9
+         *
+         * rispetto alla fondamentale.
+         */
+
+        const pentatonic = [0, 2, 4, 7, 9];
+
+
+        /*
+         * La relativa minore si trova 3 semitoni
+         * sotto la fondamentale maggiore.
+         *
+         * Do maggiore = 0
+         * La minore   = 9
+         *
+         * Quindi:
+         *
+         * minorRoot = majorRoot - 3
+         */
+
+        function getMinorRoot() {
+            return (root + 9) % 12;
+        }
+
+
+        /*
+         * ============================================================
+         * TITOLO
+         * ============================================================
+         */
+
+        function updateTitle() {
+
+            const minorRoot = getMinorRoot();
+
+            document.getElementById("majorName").textContent =
+                noteNames[root];
+
+            document.getElementById("minorName").textContent =
+                noteNames[minorRoot] + "m";
+        }
+
+
+        /*
+         * ============================================================
+         * GENERAZIONE DEL MANICO
+         * ============================================================
+         */
+
+        function createNeck() {
+
+            const neck = document.getElementById("neck");
+
+            /*
+             * Prima svuotiamo il manico.
+             * In questo modo possiamo rigenerarlo ogni volta
+             * che cambia la tonalità.
+             */
+
+            neck.innerHTML = "";
+
+            /*
+     * --------------------------------------------------------
+     * CORDE VERE E PROPRIE
+     * --------------------------------------------------------
+     */
+
+            strings.forEach((string, index) => {
+
+                const realString = document.createElement("div");
+
+                realString.className = "real-string";
+
+                realString.style.top =
+                    ((index + 0.5) / strings.length) * 100 + "%";
+
+                neck.appendChild(realString);
+            });
+
+            /*
+             * --------------------------------------------------------
+             * TASTI
+             * --------------------------------------------------------
+             */
+
+            const frets = document.createElement("div");
+
+            frets.className = "frets";
+
+            for (let i = 0; i < 18; i++) {
+
+                const fret = document.createElement("div");
+
+                fret.className = "fret";
+
+                frets.appendChild(fret);
+            }
+
+            neck.appendChild(frets);
+
+
+            /*
+             * --------------------------------------------------------
+             * CORDE
+             * --------------------------------------------------------
+             */
+
+            strings.forEach((string, stringIndex) => {
+
+                const stringElement = document.createElement("div");
+
+                stringElement.className = "string";
+
+
+                /*
+                 * Nome della corda.
+                 */
+
+                const stringName = document.createElement("div");
+
+                stringName.className = "string-name";
+
+                stringName.textContent = string.name;
+
+                stringElement.appendChild(stringName);
+
+
+                /*
+                 * ----------------------------------------------------
+                 * NOTE SULLA CORDA
+                 * ----------------------------------------------------
+                 */
+
+                /*
+                 * Consideriamo 20 tasti.
+                 *
+                 * Il tasto 1 è un semitono sopra la corda a vuoto.
+                 *
+                 * Per rendere visibile anche la corda a vuoto
+                 * possiamo usare fret = 0.
+                 */
+
+                for (let fret = 0; fret <= 18; fret++) {
+
+                    /*
+                     * Nota che si trova sul tasto.
+                     *
+                     * Esempio:
+                     *
+                     * corda Mi = 4
+                     * tasto 1  = 5 (Fa)
+                     * tasto 2  = 6 (Fa#)
+                     */
+
+                    const note = (string.note + fret) % 12;
+
+
+                    /*
+                     * Calcoliamo la distanza dalla fondamentale.
+                     */
+
+                    const interval =
+                        (note - root + 12) % 12;
+
+
+                    /*
+                     * Controlliamo se questa nota appartiene
+                     * alla scala pentatonica.
+                     */
+
+                    if (pentatonic.includes(interval)) {
+
+                        const noteElement =
+                            document.createElement("div");
+
+                        noteElement.className = "note";
+
+
+                        /*
+                         * Posizione orizzontale.
+                         *
+                         * Il manico ha 20 divisioni.
+                         */
+
+                        let position;
+
+                        if (fret === 0) {
+
+                            /*
+                             * La corda a vuoto viene posizionata
+                             * leggermente prima del primo tasto.
+                             */
+
+                            position = -2;
+
+                        } else {
+
+                            /*
+                             * Centro del tasto.
+                             */
+
+                            position =
+                                ((fret - 0.5) / 18) * 100;
+                        }
+
+                        noteElement.style.left = position + "%";
+
+
+                        /*
+                         * ------------------------------------------------
+                         * COLORE
+                         * ------------------------------------------------
+                         */
+
+                        if (note === root) {
+
+                            /*
+                             * Fondamentale maggiore
+                             */
+
+                            noteElement.classList.add(
+                                "root-major"
+                            );
+
+                        } else if (note === getMinorRoot()) {
+
+                            /*
+                             * Fondamentale della relativa minore
+                             */
+
+                            noteElement.classList.add(
+                                "root-minor"
+                            );
+
+                        } else {
+
+                            /*
+                             * Tutte le altre note.
+                             */
+
+                            noteElement.classList.add(
+                                "other-note"
+                            );
+                        }
+
+
+                        /*
+                         * Scriviamo dentro al cerchio il nome della nota.
+                         */
+
+                        noteElement.textContent =
+                            noteNames[note];
+
+
+                        stringElement.appendChild(
+                            noteElement
+                        );
+                    }
+                }
+
+
+                neck.appendChild(stringElement);
+            });
+        }
+
+
+        /*
+         * ============================================================
+         * NUMERI DEI TASTI
+         * ============================================================
+         */
+
+        function createFretNumbers() {
+
+            const container =
+                document.getElementById("fretNumbers");
+
+            container.innerHTML = "";
+
+            /*
+             * Mostriamo i numeri da 1 a 18.
+             */
+
+            for (let i = 1; i <= 18; i++) {
+
+                const number =
+                    document.createElement("div");
+
+                number.className = "fret-number";
+
+                number.textContent = i;
+
+                container.appendChild(number);
+            }
+        }
+
+
+        /*
+         * ============================================================
+         * AGGIORNAMENTO
+         * ============================================================
+         */
+
+        function update() {
+
+            updateTitle();
+
+            createNeck();
+
+            createFretNumbers();
+        }
+
+
+        /*
+         * ============================================================
+         * FRECCIA SINISTRA
+         * ============================================================
+         */
+
+        document.getElementById("prev")
+            .addEventListener("click", () => {
+
+                root--;
+
+                if (root < 0) {
+                    root = 11;
+                }
+
+                update();
+            });
+
+
+        /*
+         * ============================================================
+         * FRECCIA DESTRA
+         * ============================================================
+         */
+
+        document.getElementById("next")
+            .addEventListener("click", () => {
+
+                root++;
+
+                if (root > 11) {
+                    root = 0;
+                }
+
+                update();
+            });
+
+
+        /*
+         * ============================================================
+         * AVVIO
+         * ============================================================
+         */
+
+        update();
+
+    </script>
+
+</body>
+
+</html>
