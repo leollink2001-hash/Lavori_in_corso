@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esploratore Icosidodecaedro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="app">
+        <header>
+            <h1>Icosidodecaedro 3D</h1>
+            <p>Esplora il solido e visualizza le piramidi sulle sue facce.</p>
+        </header>
+
+        <aside id="controls">
+            <h2>Controlli</h2>
+
+            <label class="control">
+                <input type="checkbox" id="showModel" checked>
+                Mostra icosidodecaedro
+            </label>
+
+            <label class="control">
+                <input type="checkbox" id="showPyramids" checked>
+                Mostra piramidi
+            </label>
+
+            <label class="control">
+                <input type="checkbox" id="showEdges" checked>
+                Mostra spigoli
+            </label>
+
+
+            <hr>
+            <h3>Parametro comune</h3>
+
+            <label for="commonL">
+                L (rapporto al lato del solido):
+                <span id="commonLValue">0.86</span>
+            </label>
+            <input type="range" id="commonL" min="0.85066" max="2" step="0.005" value="0.86">
+
+            <label>
+                x (rapporto al lato del solido):
+                <span id="commonXValue">Calcolo...</span>
+            </label>
+
+            <hr>
+
+            <h3>Parametri facce triangolari</h3>
+
+            <label>
+                y triangoli (rapporto al lato del solido):
+                <span id="triYValue">Calcolo...</span>
+            </label>
+
+            <label for="triAlpha">
+                α triangoli:
+                <span id="triAlphaValue">49°</span>
+            </label>
+            <input type="range" id="triAlpha" min="0" max="90" step="1" value="49">
+
+            <hr>
+
+            <h3>Parametri facce pentagonali</h3>
+
+            <label>
+                y pentagoni (rapporto al lato del solido):
+                <span id="pentaYValue">Calcolo...</span>
+            </label>
+
+            <label>
+                α pentagoni:
+                <span id="pentaAlphaValue">Calcolo...</span>
+            </label>
+            <hr>
+
+            <div id="statistics">
+                <p>Facce triangolari: <span id="triCount">-</span></p>
+                <p>Facce pentagonali: <span id="pentaCount">-</span></p>
+                <p>Altre facce: <span id="otherCount">-</span></p>
+            </div>
+
+            <p id="status">Caricamento modello...</p>
+        </aside>
+
+        <main id="viewer"></main>
+
+        <footer>
+            Tasto sinistro: ruota · Rotellina: zoom ·
+            Tasto destro: sposta
+        </footer>
+    </div>
+
+    <script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }
+}
+</script>
+
+    <script type="module" src="main.js"></script>
+
+</body>
+
+</html>

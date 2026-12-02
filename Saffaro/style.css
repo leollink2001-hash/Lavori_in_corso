@@ -1,0 +1,168 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #171923;
+    color: #eeeeee;
+    overflow: hidden;
+}
+
+#app {
+    width: 100vw;
+    height: 100vh;
+}
+
+header {
+    position: absolute;
+    top: 20px;
+    left: 25px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+header h1 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+header p {
+    color: #a0a5b5;
+    font-size: 13px;
+}
+
+#viewer {
+    width: 100%;
+    height: 100%;
+}
+
+#viewer canvas {
+    display: block;
+}
+
+#controls {
+    position: absolute;
+    z-index: 10;
+    top: 100px;
+    left: 20px;
+    width: 245px;
+    padding: 20px;
+    background: rgba(30, 34, 48, 0.95);
+    border: 1px solid #444b60;
+    border-radius: 12px;
+}
+
+#controls h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+#controls h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.control {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+input[type="checkbox"] {
+    accent-color: #64a9ff;
+    width: 16px;
+    height: 16px;
+}
+
+input[type="range"] {
+    width: 100%;
+    margin: 12px 0;
+    accent-color: #64a9ff;
+    cursor: pointer;
+}
+
+#controls label[for="pyramidHeight"] {
+    display: block;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+#heightValue {
+    color: #64a9ff;
+    font-weight: bold;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #444b60;
+    margin: 16px 0;
+}
+
+#statistics p {
+    font-size: 13px;
+    color: #b8bdcc;
+    margin: 7px 0;
+}
+
+#statistics span {
+    color: white;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px;
+    border: 0;
+    border-radius: 6px;
+    background: #397fce;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5098e8;
+}
+
+#status {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #a0a5b5;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #a0a5b5;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    #controls {
+        top: 100px;
+        left: 10px;
+        width: 205px;
+        padding: 14px;
+    }
+
+    header {
+        left: 10px;
+    }
+
+    footer {
+        font-size: 10px;
+    }
+}
